@@ -1,0 +1,13 @@
+{
+  "network": "Flare Testnet Coston2",
+  "chainId": 114,
+  "deployer": "0x21e9E8666A66E0E6ff615d6Ee39Cc86Ee1F1DE5f",
+  "timestamp": "2025-09-19T07:06:27.369Z",
+  "contracts": {
+    "YieldOracle": "0x311D520f3cB1325c2c3EAcF89Ec9B9dFeFAdcFE6",
+    "PortfolioManager": "0x1DA6931767E87635Cd824ab63908C6096c91AaCf",
+    "RebalancingEngine": "0x595063c5D763047A1620849C76C2aF20a9cf7f95"
+  },
+  "explorer": "https://coston2-explorer.flare.network/",
+  "rpc": "https://coston2-api.flare.network/ext/bc/C/rpc"
+}

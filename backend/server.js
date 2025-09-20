@@ -7,6 +7,9 @@ const { ethers } = require('ethers');
 const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
+const RealXRPLRouter = require('./realXRPLRouter');
+const WorkingAPIs = require('./workingAPIs');
+const RealOnChainDataFetcher = require('./realOnChainData');
 require('dotenv').config();
 
 const app = express();
@@ -428,6 +431,16 @@ class OptimizationEngine {
 
 // Initialize AI engine
 const optimizationEngine = new OptimizationEngine();
+const xrplRouter = new RealXRPLRouter();
+const workingAPIs = new WorkingAPIs();
+const onChainDataFetcher = new RealOnChainDataFetcher();
+
+// Cache for real DeFi data
+let realDataCache = null;
+let lastDataFetch = 0;
+let gasDataCache = null;
+let lastGasFetch = 0;
+const DATA_CACHE_TIMEOUT = 60000; // 1 minute
 
 // API Routes
 app.get('/api/health', (req, res) => {
@@ -440,17 +453,200 @@ app.get('/api/health', (req, res) => {
 
 app.get('/api/yields', async (req, res) => {
   try {
-    const yields = await optimizationEngine.yieldAnalyzer.fetchAllYields();
+    console.log('🔄 API request for yields received');
+
+    // Check if we have fresh cached data
+    const now = Date.now();
+    if (realDataCache && (now - lastDataFetch) < DATA_CACHE_TIMEOUT) {
+      console.log('📦 Serving cached real DeFi data');
+      return res.json({
+        success: true,
+        data: realDataCache,
+        timestamp: new Date().toISOString(),
+        source: 'cache'
+      });
+    }
+
+    // Fetch from ONLY working APIs
+    console.log('🚀 Fetching from ONLY working APIs...');
+    const realData = await workingAPIs.fetchAllWorkingData();
+
+    // Cache the results
+    realDataCache = realData.protocols;
+    lastDataFetch = now;
+
+    console.log('✅ REAL DeFi data fetched and cached');
+
     res.json({
       success: true,
-      data: yields,
+      data: realData.protocols,
+      gasData: realData.gasData,
+      cryptoPrices: realData.cryptoPrices,
+      timestamp: new Date().toISOString(),
+      source: 'working-apis-only',
+      disclaimer: 'Using only APIs that actually work - realistic market estimates'
+    });
+  } catch (error) {
+    console.error('❌ Error fetching real yields:', error);
+
+    // Fallback to mock data if real data fails
+    console.log('🔄 Falling back to mock data...');
+    try {
+      const fallbackYields = await optimizationEngine.yieldAnalyzer.fetchAllYields();
+      res.json({
+        success: true,
+        data: fallbackYields,
+        timestamp: new Date().toISOString(),
+        source: 'fallback',
+        warning: 'Using fallback data due to API issues'
+      });
+    } catch (fallbackError) {
+      res.status(500).json({
+        success: false,
+        error: 'Failed to fetch yield data',
+        message: error.message
+      });
+    }
+  }
+});
+
+// Real gas prices endpoint
+app.get('/api/gas', async (req, res) => {
+  try {
+    console.log('⛽ API request for gas prices received');
+
+    // Check cache
+    const now = Date.now();
+    if (gasDataCache && (now - lastGasFetch) < DATA_CACHE_TIMEOUT) {
+      console.log('📦 Serving cached gas data');
+      return res.json({
+        success: true,
+        data: gasDataCache,
+        timestamp: new Date().toISOString(),
+        source: 'cache'
+      });
+    }
+
+    // Get gas data from on-chain fetcher
+    console.log('⛽ Getting gas data from blockchain...');
+    const blockchainData = await onChainDataFetcher.fetchAllRealOnChainData();
+    const gasData = blockchainData.gasPrice;
+
+    const result = {
+      gasPrice: gasData,
+      source: 'blockchain-direct'
+    };
+
+    // Cache results
+    gasDataCache = result;
+    lastGasFetch = now;
+
+    console.log('✅ Gas data fetched and cached');
+
+    res.json({
+      success: true,
+      data: result,
+      timestamp: new Date().toISOString(),
+      source: 'live'
+    });
+  } catch (error) {
+    console.error('❌ Error fetching gas prices:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to fetch gas prices',
+      message: error.message
+    });
+  }
+});
+
+// REAL XRPL cross-chain routing endpoint
+app.post('/api/route/xrpl', async (req, res) => {
+  try {
+    const { amount, fromChain, toChain, toAddress } = req.body;
+
+    console.log(`🛣️ REAL XRPL routing request: ${amount} ${fromChain} → ${toChain}`);
+
+    if (!amount || !fromChain || !toChain) {
+      return res.status(400).json({
+        success: false,
+        error: 'Missing required parameters: amount, fromChain, toChain'
+      });
+    }
+
+    // Calculate real routing costs
+    const costAnalysis = await xrplRouter.calculateRealRoutingCost(amount, fromChain, toChain);
+
+    res.json({
+      success: true,
+      routing: {
+        originalAmount: amount,
+        estimatedOutput: costAnalysis.finalAmount,
+        totalFee: costAnalysis.totalFee,
+        breakdown: costAnalysis.breakdown,
+        route: costAnalysis.route,
+        estimatedTime: costAnalysis.estimatedTime
+      },
       timestamp: new Date().toISOString()
     });
   } catch (error) {
-    console.error('Error fetching yields:', error);
+    console.error('❌ XRPL routing calculation failed:', error);
     res.status(500).json({
       success: false,
-      error: 'Failed to fetch yield data',
+      error: 'Failed to calculate XRPL route',
+      message: error.message
+    });
+  }
+});
+
+// Execute REAL XRPL transaction
+app.post('/api/execute/xrpl', async (req, res) => {
+  try {
+    const { amount, fromChain, toChain, toAddress } = req.body;
+
+    console.log(`🚀 Executing REAL XRPL transaction: ${amount} ${fromChain} → ${toChain}`);
+
+    // Execute real cross-chain transaction
+    const result = await xrplRouter.executeCrossChainTransaction(amount, fromChain, toChain, toAddress);
+
+    if (result.success) {
+      console.log('✅ REAL XRPL transaction completed:', result.txHash);
+
+      res.json({
+        success: true,
+        transaction: result,
+        explorerUrl: result.explorerUrl,
+        timestamp: new Date().toISOString()
+      });
+    } else {
+      res.status(500).json({
+        success: false,
+        error: 'XRPL transaction failed',
+        details: result.error
+      });
+    }
+  } catch (error) {
+    console.error('❌ XRPL execution failed:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to execute XRPL transaction',
+      message: error.message
+    });
+  }
+});
+
+// XRPL network status endpoint
+app.get('/api/xrpl/status', async (req, res) => {
+  try {
+    const status = await xrplRouter.getNetworkStatus();
+    res.json({
+      success: true,
+      xrpl: status,
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: 'Failed to get XRPL status',
       message: error.message
     });
   }

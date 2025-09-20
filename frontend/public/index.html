@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#667eea" />
+  <meta name="description" content="DeFi Autopilot - AI-Powered Cross-Chain Yield Optimization Platform" />
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://defiautopilot.com/" />
+  <meta property="og:title" content="DeFi Autopilot - AI-Powered Yield Optimization" />
+  <meta property="og:description"
+    content="Autonomous DeFi infrastructure that maximizes yields through intelligent cross-chain routing and real-time market analysis." />
+
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image" />
+  <meta property="twitter:url" content="https://defiautopilot.com/" />
+  <meta property="twitter:title" content="DeFi Autopilot - AI-Powered Yield Optimization" />
+  <meta property="twitter:description"
+    content="Autonomous DeFi infrastructure that maximizes yields through intelligent cross-chain routing and real-time market analysis." />
+
+  <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
+  <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+
+  <title>DeFi Autopilot - AI-Powered Yield Optimization</title>
+
+  <!-- Preconnect to backend API -->
+  <link rel="preconnect" href="http://localhost:3001" />
+
+  <!-- Custom CSS for enhanced animations -->
+  <style>
+    @keyframes gradient-shift {
+      0% {
+        background-position: 0% 50%;
+      }
+
+      50% {
+        background-position: 100% 50%;
+      }
+
+      100% {
+        background-position: 0% 50%;
+      }
+    }
+
+    .gradient-animation {
+      background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #f5576c);
+      background-size: 400% 400%;
+      animation: gradient-shift 15s ease infinite;
+    }
+
+    .hover-scale:hover {
+      transform: scale(1.02);
+    }
+
+    .touch-optimized {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+  </style>
+</head>
+
+<body>
+  <noscript>You need to enable JavaScript to run this app.</noscript>
+  <div id="root"></div>
+
+  <!-- Demo instructions for judges -->
+  <div id="demo-instructions" style="display: none;">
+    <h3>DeFi Autopilot Demo Instructions</h3>
+    <p>1. Portfolio shows $10,000 earning 3.2% APY on Aave</p>
+    <p>2. AI detects Compound 7.8% opportunity (+$460 annual)</p>
+    <p>3. Cost analysis shows $3 execution vs $460 profit</p>
+    <p>4. 8-second rebalancing via XRPL routing</p>
+    <p>5. Portfolio updated to 7.8% APY with $457 net profit</p>
+  </div>
+</body>
+
+</html>
